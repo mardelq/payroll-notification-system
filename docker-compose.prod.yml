@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  payroll-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: payroll-notification-system-prod
+    ports:
+      - "3000:3000"
+    environment:
+      - PAYROLL_USERNAME=${PAYROLL_USERNAME}
+      - PAYROLL_PASSWORD=${PAYROLL_PASSWORD}
+      - SMTP_HOST=${SMTP_HOST}
+      - SMTP_PORT=${SMTP_PORT}
+      - SMTP_USERNAME=${SMTP_USERNAME}
+      - SMTP_PASSWORD=${SMTP_PASSWORD}
+      - SPRING_PROFILES_ACTIVE=prod
+      - JAVA_OPTS=-Xmx512m -Xms256m
+    volumes:
+      - payroll-temp:/tmp/payroll-pdfs
+    networks:
+      - payroll-network
+    restart: always
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: '1.0'
+        reservations:
+          memory: 512M
+          cpus: '0.5'
+
+volumes:
+  payroll-temp:
+    driver: local
+
+networks:
+  payroll-network:
+    driver: bridge

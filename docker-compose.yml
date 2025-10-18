@@ -1,0 +1,52 @@
+version: "3.8"
+
+services:
+  payroll-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: payroll-notification-system
+    ports:
+      - "3000:3000"
+    environment:
+      - PAYROLL_USERNAME=${PAYROLL_USERNAME:-admin}
+      - PAYROLL_PASSWORD=${PAYROLL_PASSWORD:-secret123}
+      - SPRING_MAIL_HOST=mailhog
+      - SPRING_MAIL_PORT=1025
+      - SPRING_MAIL_USERNAME=
+      - SPRING_MAIL_PASSWORD=
+      - SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH=false
+      - SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE=false
+      - SPRING_PROFILES_ACTIVE=dev
+      - LOGGING_LEVEL_COM_PAYROLL=DEBUG
+    volumes:
+      - payroll-temp:/tmp/payroll-pdfs
+    depends_on:
+      - mailhog
+    networks:
+      - payroll-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: payroll-mailhog
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    networks:
+      - payroll-network
+    restart: unless-stopped
+
+volumes:
+  payroll-temp:
+    driver: local
+
+networks:
+  payroll-network:
+    driver: bridge
