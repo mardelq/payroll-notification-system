@@ -9,6 +9,7 @@ COPY build.gradle settings.gradle ./
 RUN chmod +x gradlew
 
 COPY src src
+COPY logos src/main/resources/logos
 
 RUN ./gradlew build -x test --no-daemon
 

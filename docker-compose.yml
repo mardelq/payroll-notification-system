@@ -21,6 +21,7 @@ services:
       - LOGGING_LEVEL_COM_PAYROLL=DEBUG
     volumes:
       - payroll-temp:/tmp/payroll-pdfs
+      - ./logos:/app/logos
     depends_on:
       - mailhog
     networks:
