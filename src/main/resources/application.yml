@@ -17,6 +17,17 @@ spring:
           auth: true
           starttls:
             enable: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+  task:
+    execution:
+      pool:
+        core-size: 5
+        max-size: 10
+        queue-capacity: 100
+        keep-alive: 60s
+      thread-name-prefix: "payroll-async-"
 
 payroll:
   auth:
@@ -24,9 +35,23 @@ payroll:
     password: ${PAYROLL_PASSWORD:secret}
   pdf:
     temp-directory: ${PDF_TEMP_DIR:/tmp/payroll-pdfs}
+  processing:
+    cleanup-interval: ${CLEANUP_INTERVAL:3600000}
+    max-retention-time: ${MAX_RETENTION_TIME:86400000}
 
 management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+
+logging:
+  level:
+    com.payroll: ${LOG_LEVEL:INFO}
+    org.springframework.mail: ${MAIL_LOG_LEVEL:WARN}
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
