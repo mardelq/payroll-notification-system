@@ -1,0 +1,32 @@
+server:
+  port: 3000
+
+spring:
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+payroll:
+  auth:
+    username: ${PAYROLL_USERNAME:admin}
+    password: ${PAYROLL_PASSWORD:secret}
+  pdf:
+    temp-directory: ${PDF_TEMP_DIR:/tmp/payroll-pdfs}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
