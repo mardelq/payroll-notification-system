@@ -1,0 +1,6 @@
+full_name,email,position,health_discount_amount,social_discount_amount,taxes_discount_amount,other_discount_amount,gross_salary,gross_payment,net_payment,period
+John Doe,john.doe@example.com,Software Engineer,150.00,200.00,500.00,50.00,5000.00,4800.00,4100.00,2024-01-15
+Jane Smith,jane.smith@example.com,Marketing Manager,150.00,180.00,450.00,30.00,4500.00,4320.00,3690.00,2024-01-15
+Bob Johnson,bob.johnson@example.com,Senior Developer,150.00,220.00,550.00,80.00,5500.00,5280.00,4500.00,2024-01-15
+Alice Williams,alice.williams@example.com,HR Specialist,150.00,160.00,400.00,40.00,4000.00,3840.00,3290.00,2024-01-15
+Charlie Brown,charlie.brown@example.com,Finance Analyst,150.00,192.00,480.00,60.00,4800.00,4608.00,3936.00,2024-01-15

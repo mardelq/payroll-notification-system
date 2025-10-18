@@ -1,0 +1,497 @@
+{
+	"info": {
+		"_postman_id": "payroll-notification-system",
+		"name": "Payroll Notification System",
+		"description": "API collection for testing the Payroll Notification System endpoints",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Process Payroll",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Response has processId\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.have.property('processId');",
+							"    pm.expect(jsonData.processId).to.not.be.null;",
+							"    ",
+							"    // Store processId for status check",
+							"    pm.environment.set(\"processId\", jsonData.processId);",
+							"});",
+							"",
+							"pm.test(\"Response has correct status\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.status).to.eql(\"in_progress\");",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "password",
+							"value": "{{auth_password}}",
+							"type": "string"
+						},
+						{
+							"key": "username",
+							"value": "{{auth_username}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "csvFile",
+							"type": "file",
+							"src": []
+						},
+						{
+							"key": "companyName",
+							"value": "{{company_name}}",
+							"type": "text"
+						},
+						{
+							"key": "country",
+							"value": "{{country}}",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "{{base_url}}/api/payroll/process",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"payroll",
+						"process"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Processing Status",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Response has required fields\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.have.property('processId');",
+							"    pm.expect(jsonData).to.have.property('status');",
+							"    pm.expect(jsonData).to.have.property('totalRecords');",
+							"    pm.expect(jsonData).to.have.property('successfulEmails');",
+							"    pm.expect(jsonData).to.have.property('failedEmails');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "password",
+							"value": "{{auth_password}}",
+							"type": "string"
+						},
+						{
+							"key": "username",
+							"value": "{{auth_username}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/api/payroll/status/{{processId}}",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"payroll",
+						"status",
+						"{{processId}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Process Payroll - Invalid File Type",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 400\", function () {",
+							"    pm.response.to.have.status(400);",
+							"});",
+							"",
+							"pm.test(\"Error message contains file type validation\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.message).to.include(\"CSV\");",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "password",
+							"value": "{{auth_password}}",
+							"type": "string"
+						},
+						{
+							"key": "username",
+							"value": "{{auth_username}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "csvFile",
+							"type": "file",
+							"src": []
+						},
+						{
+							"key": "companyName",
+							"value": "Test Company",
+							"type": "text"
+						},
+						{
+							"key": "country",
+							"value": "do",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "{{base_url}}/api/payroll/process",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"payroll",
+						"process"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Process Payroll - Missing File",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 400\", function () {",
+							"    pm.response.to.have.status(400);",
+							"});",
+							"",
+							"pm.test(\"Error message indicates missing file\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.message).to.include(\"required\");",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "password",
+							"value": "{{auth_password}}",
+							"type": "string"
+						},
+						{
+							"key": "username",
+							"value": "{{auth_username}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "companyName",
+							"value": "Test Company",
+							"type": "text"
+						},
+						{
+							"key": "country",
+							"value": "do",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "{{base_url}}/api/payroll/process",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"payroll",
+						"process"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Process Payroll - Invalid Country",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 400\", function () {",
+							"    pm.response.to.have.status(400);",
+							"});",
+							"",
+							"pm.test(\"Error message indicates invalid country\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.message).to.include(\"Country\");",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "password",
+							"value": "{{auth_password}}",
+							"type": "string"
+						},
+						{
+							"key": "username",
+							"value": "{{auth_username}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "csvFile",
+							"type": "file",
+							"src": []
+						},
+						{
+							"key": "companyName",
+							"value": "Test Company",
+							"type": "text"
+						},
+						{
+							"key": "country",
+							"value": "invalid_country",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "{{base_url}}/api/payroll/process",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"payroll",
+						"process"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Status - Process Not Found",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 404\", function () {",
+							"    pm.response.to.have.status(404);",
+							"});",
+							"",
+							"pm.test(\"Response indicates not found\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.status).to.eql(\"not_found\");",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "password",
+							"value": "{{auth_password}}",
+							"type": "string"
+						},
+						{
+							"key": "username",
+							"value": "{{auth_username}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/api/payroll/status/non-existent-id",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"payroll",
+						"status",
+						"non-existent-id"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Unauthorized Access Test",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 401\", function () {",
+							"    pm.response.to.have.status(401);",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/api/payroll/status/test-id",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"payroll",
+						"status",
+						"test-id"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:3000",
+			"type": "string"
+		},
+		{
+			"key": "auth_username",
+			"value": "admin",
+			"type": "string"
+		},
+		{
+			"key": "auth_password",
+			"value": "secret",
+			"type": "string"
+		},
+		{
+			"key": "company_name",
+			"value": "Test Company Inc",
+			"type": "string"
+		},
+		{
+			"key": "country",
+			"value": "do",
+			"type": "string"
+		},
+		{
+			"key": "processId",
+			"value": "",
+			"type": "string"
+		}
+	]
+}
